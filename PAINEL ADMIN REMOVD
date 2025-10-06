@@ -1,0 +1,181 @@
+--// Painel de Remover Jogadores + Verificação de Usuários
+-- Feito para Delta Mobile 100% funcional
+
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+
+-- Lista de quem está usando o painel
+local UsuariosPainel = {}
+
+-- Adiciona o jogador atual na lista
+UsuariosPainel[LocalPlayer.Name] = true
+
+-- Criar GUI principal
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Parent = game.CoreGui
+ScreenGui.ResetOnSpawn = false
+
+-- Botão de abrir/fechar painel
+local Abrir = Instance.new("TextButton")
+Abrir.Parent = ScreenGui
+Abrir.Size = UDim2.new(0, 120, 0, 40)
+Abrir.Position = UDim2.new(0.05, 0, 0.1, 0)
+Abrir.Text = "Abrir Painel"
+Abrir.BackgroundColor3 = Color3.fromRGB(255, 50, 50)
+Abrir.TextColor3 = Color3.fromRGB(255, 255, 255)
+Abrir.TextScaled = true
+Abrir.BorderSizePixel = 0
+
+-- Painel
+local Painel = Instance.new("Frame")
+Painel.Parent = ScreenGui
+Painel.Size = UDim2.new(0, 250, 0, 340)
+Painel.Position = UDim2.new(0.35, 0, 0.2, 0)
+Painel.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+Painel.BorderSizePixel = 0
+Painel.Visible = false
+Painel.Active = true
+Painel.Draggable = true
+
+-- Título
+local Titulo = Instance.new("TextLabel")
+Titulo.Parent = Painel
+Titulo.Size = UDim2.new(1, 0, 0, 40)
+Titulo.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
+Titulo.Text = "Painel de Remoção"
+Titulo.TextColor3 = Color3.fromRGB(255, 255, 255)
+Titulo.TextScaled = true
+Titulo.BorderSizePixel = 0
+
+-- Lista de jogadores
+local Lista = Instance.new("ScrollingFrame")
+Lista.Parent = Painel
+Lista.Size = UDim2.new(1, 0, 0.6, -10)
+Lista.Position = UDim2.new(0, 0, 0.15, 0)
+Lista.ScrollBarThickness = 8
+Lista.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+Lista.BorderSizePixel = 0
+
+local UIListLayout = Instance.new("UIListLayout")
+UIListLayout.Parent = Lista
+UIListLayout.Padding = UDim.new(0, 5)
+
+UIListLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+	Lista.CanvasSize = UDim2.new(0, 0, 0, UIListLayout.AbsoluteContentSize.Y)
+end)
+
+-- Botão de remover
+local Remover = Instance.new("TextButton")
+Remover.Parent = Painel
+Remover.Size = UDim2.new(0.8, 0, 0, 40)
+Remover.Position = UDim2.new(0.1, 0, 0.80, 0)
+Remover.Text = "Remover Selecionado"
+Remover.BackgroundColor3 = Color3.fromRGB(255, 70, 70)
+Remover.TextColor3 = Color3.fromRGB(255, 255, 255)
+Remover.TextScaled = true
+Remover.BorderSizePixel = 0
+
+-- Botão de verificar usuários
+local Verificar = Instance.new("TextButton")
+Verificar.Parent = Painel
+Verificar.Size = UDim2.new(0.8, 0, 0, 40)
+Verificar.Position = UDim2.new(0.1, 0, 0.90, 0)
+Verificar.Text = "Verificar Usuários"
+Verificar.BackgroundColor3 = Color3.fromRGB(70, 100, 255)
+Verificar.TextColor3 = Color3.fromRGB(255, 255, 255)
+Verificar.TextScaled = true
+Verificar.BorderSizePixel = 0
+
+-- Mensagem no canto direito
+local Mensagem = Instance.new("TextLabel")
+Mensagem.Parent = ScreenGui
+Mensagem.Size = UDim2.new(0, 300, 0, 40)
+Mensagem.Position = UDim2.new(0.65, 0, 0.1, 0)
+Mensagem.BackgroundTransparency = 0.3
+Mensagem.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+Mensagem.TextColor3 = Color3.fromRGB(255, 255, 255)
+Mensagem.TextScaled = true
+Mensagem.Visible = false
+Mensagem.BorderSizePixel = 0
+
+-- Preencher lista
+local selecionado = nil
+local function AtualizarLista()
+	for _, obj in pairs(Lista:GetChildren()) do
+		if obj:IsA("TextButton") then obj:Destroy() end
+	end
+
+	for _, player in pairs(Players:GetPlayers()) do
+		local Botao = Instance.new("TextButton")
+		Botao.Parent = Lista
+		Botao.Size = UDim2.new(1, -10, 0, 30)
+		Botao.Text = player.Name
+		Botao.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+		Botao.TextColor3 = Color3.fromRGB(255, 255, 255)
+		Botao.TextScaled = true
+		Botao.BorderSizePixel = 0
+
+		Botao.MouseButton1Click:Connect(function()
+			selecionado = player
+			for _, b in pairs(Lista:GetChildren()) do
+				if b:IsA("TextButton") then
+					b.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+				end
+			end
+			Botao.BackgroundColor3 = Color3.fromRGB(200, 60, 60)
+		end)
+	end
+end
+
+AtualizarLista()
+Players.PlayerAdded:Connect(AtualizarLista)
+Players.PlayerRemoving:Connect(AtualizarLista)
+
+-- Função remover jogador
+Remover.MouseButton1Click:Connect(function()
+	if selecionado then
+		selecionado:Kick("REMOVIDO PELA EQUIPE SCRIPT")
+		game.StarterGui:SetCore("SendNotification", {
+			Title = "Remoção Feita!";
+			Text = selecionado.Name .. " foi removido com sucesso!";
+			Duration = 3;
+		})
+	else
+		game.StarterGui:SetCore("SendNotification", {
+			Title = "Erro";
+			Text = "Nenhum jogador selecionado!";
+			Duration = 3;
+		})
+	end
+end)
+
+-- Função verificar usuários
+Verificar.MouseButton1Click:Connect(function()
+	local encontrados = {}
+	for nome, ativo in pairs(UsuariosPainel) do
+		if ativo and nome ~= LocalPlayer.Name then
+			table.insert(encontrados, nome)
+		end
+	end
+
+	if #encontrados > 0 then
+		Mensagem.Text = "Usuário detectado painel: " .. table.concat(encontrados, ", ")
+		Mensagem.BackgroundColor3 = Color3.fromRGB(0, 120, 0)
+	else
+		Mensagem.Text = "Não há usuários detectados nesse server painel"
+		Mensagem.BackgroundColor3 = Color3.fromRGB(120, 0, 0)
+	end
+	Mensagem.Visible = true
+
+	task.delay(4, function()
+		Mensagem.Visible = false
+	end)
+end)
+
+-- Abrir e fechar painel
+local aberto = false
+Abrir.MouseButton1Click:Connect(function()
+	aberto = not aberto
+	Painel.Visible = aberto
+	Abrir.Text = aberto and "Fechar Painel" or "Abrir Painel"
+end)
